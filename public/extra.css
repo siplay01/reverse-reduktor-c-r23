@@ -193,3 +193,31 @@ img.brand-mark { object-fit: contain; }
 .pd-goal dt { color: var(--sub); font-size: 14px; }
 .pd-goal dd { margin: 0; }
 @media (max-width: 480px) { .pd-goal dl div { grid-template-columns: 1fr; gap: 0; } }
+/* privacy banner title, settings dialog, switch */
+.cookie-h { font-weight: 750; font-size: 16px; margin: 0 0 4px !important; }
+.cookie a { color: var(--link); }
+.privacy-in { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+.privacy-in h2 { margin: 0; font-size: clamp(21px, 2.4vw, 26px); line-height: 1.2; }
+.privacy-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 0 0 16px; border-bottom: 1px solid var(--line); }
+.privacy-row p { margin: 0; }
+.privacy-t { font-weight: 700; }
+.privacy-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.privacy-btns .btn { flex: 1 1 180px; min-height: 44px; }
+.switch { flex: none; width: 52px; height: 32px; min-height: 32px; border-radius: 99px; border: 2px solid var(--sub); background: var(--panel2); position: relative; cursor: pointer; padding: 0; }
+.switch span { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--sub); }
+.switch[aria-checked="true"] { background: var(--ink); border-color: var(--ink); }
+.switch[aria-checked="true"] span { left: 23px; background: var(--panel); }
+.switch:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .switch span { transition: left .15s, background-color .15s; } }
+.pd-consent { display: grid; gap: 12px; margin: 16px 0; }
+.pd-consent dt { font-weight: 700; }
+.pd-consent dd { margin: 0; }
+/* print: policy and consent pages print as plain documents */
+@media print {
+  .strip, .head, .foot, .crumbs, #cookie, dialog, .toast { display: none !important; }
+  body { background: #fff; color: #000; }
+  .policy section, .pd-goal { max-width: none; break-inside: avoid; }
+  .wrap { max-width: none; padding: 0; }
+}
+.foot .linkish[data-privacy-open] { font-weight: inherit; color: inherit; text-decoration: none; min-height: 24px; font-size: 14px; }
+.foot .linkish[data-privacy-open]:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
