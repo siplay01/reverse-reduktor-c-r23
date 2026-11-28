@@ -91,20 +91,54 @@
     setInterval(() => { if (hold || document.hidden) return; imgs[k].classList.remove("on"); k = (k + 1) % imgs.length; imgs[k].classList.add("on"); const c = $("figcaption", fade); if (c) { c.firstChild.textContent = imgs[k].dataset.cap; c.lastChild.textContent = imgs[k].dataset.note; } }, +fade.dataset.fade * 1000);
   }
   renderConfig(); renderCart();
-  // ---- Yandex Metrika: loads only after "Принять все"; goals for calls, e-mails and requests (no-op until consent)
-  const ck = $("#cookie");
+  // ---- Privacy choice + Yandex Metrika. States: unknown (no valid choice), necessary, analytics. Metrika loads only after the
+  // server log confirms an "analytics" record; a refusal or withdrawal applies at once even if the log call fails.
+  const ck = $("#cookie"), dlg = $("#privacy");
   if (ck) {
-    const ID = +ck.dataset.ym, CKEY = "rr-consent"; let c = null; try { c = localStorage.getItem(CKEY); } catch {}
+    const ID = +ck.dataset.ym, VER = ck.dataset.ver, HASH = ck.dataset.hash, API = ck.dataset.api, KEY = "privacy_choice_v1", TTL = 365 * 864e5;
+    const read = () => { try { const c = JSON.parse(localStorage.getItem(KEY)); return c && ["necessary", "analytics"].includes(c.choice) && c.consentVersion === VER && Date.parse(c.expiresAt) > Date.now() ? c : null; } catch { return null; } };
+    const write = (choice, receiptId = null) => { const now = new Date(); try { localStorage.setItem(KEY, JSON.stringify({ choice, consentVersion: VER, updatedAt: now.toISOString(), expiresAt: new Date(+now + TTL).toISOString(), receiptId })); } catch {} };
+    const log = (action) => fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, consentVersion: VER, textHash: HASH }), credentials: "omit", cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j) => (j && j.receiptId ? j.receiptId : Promise.reject("no receipt")));
+    let loaded = false;
     const load = () => {
+      if (loaded || !ID) return; loaded = true;
       (function (m, e, t, r, i, k, a) { m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date(); k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a); })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-      ym(ID, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
+      // trackLinks off: the request button opens a mailto: link that carries the request text
+      ym(ID, "init", { clickmap: true, trackLinks: false, accurateTrackBounce: true, webvisor: true });
     };
-    const goal = (g) => { if (window.ym) ym(ID, "reachGoal", g); };
-    if (c === "all") load(); else if (!c) ck.hidden = false;
+    const wipe = () => { // drop first-party Metrika cookies and storage, then reload without the counter
+      const host = location.hostname, doms = ["", host, "." + host, "." + host.split(".").slice(-2).join(".")];
+      document.cookie.split(";").map((c) => c.split("=")[0].trim()).filter((n) => /^_ym/.test(n)).forEach((n) => doms.forEach((d) => { document.cookie = `${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d ? "; domain=" + d : ""}`; }));
+      try { Object.keys(localStorage).filter((k) => /^_ym/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
+      location.reload();
+    };
+    const sw = dlg && $("[data-privacy-switch]", dlg);
+    const setSw = (on) => sw && sw.setAttribute("aria-checked", on ? "true" : "false");
+    const closeDlg = () => { if (dlg && dlg.open) dlg.close(); };
+    let busy = false;
+    const allow = () => {
+      if (busy) return; busy = true;
+      log("analytics").then((id) => { write("analytics", id); ck.hidden = true; closeDlg(); load(); toast("Аналитика разрешена"); })
+        .catch(() => { setSw(false); toast("Не удалось сохранить выбор. Аналитика не включена, попробуйте ещё раз."); })
+        .finally(() => { busy = false; });
+    };
+    const refuse = () => {
+      const was = (read() || {}).choice === "analytics" || loaded;
+      write("necessary"); ck.hidden = true; closeDlg();
+      log(was ? "withdrawn" : "necessary").then((id) => { const c = read(); if (c && c.choice === "necessary") write("necessary", id); }).catch(() => {}).finally(() => { if (was) wipe(); });
+    };
+    const cur = read();
+    if (cur && cur.choice === "analytics") load(); else if (!cur) ck.hidden = false;
+    window.addEventListener("storage", (e) => { if (e.key !== KEY) return; const c = read(); if (loaded && (!c || c.choice !== "analytics")) location.reload(); else if (!loaded && c && c.choice === "analytics") load(); ck.hidden = !!c; });
+    const goal = (g) => { if (loaded && window.ym) ym(ID, "reachGoal", g); };
     document.addEventListener("click", (e) => {
       const t = e.target, b = t.closest("[data-consent]");
-      if (b) { try { localStorage.setItem(CKEY, b.dataset.consent); } catch {} ck.hidden = true; if (b.dataset.consent === "all") load(); return; }
-      if (t.closest("[data-consent-reset]")) { try { localStorage.removeItem(CKEY); } catch {} location.reload(); return; }
+      if (b) { if (b.dataset.consent === "analytics") allow(); else refuse(); return; }
+      if (t.closest("[data-privacy-open]") && dlg) { setSw((read() || {}).choice === "analytics"); dlg.showModal(); return; }
+      if (t.closest("[data-privacy-switch]")) { setSw(sw.getAttribute("aria-checked") !== "true"); return; }
+      if (t.closest("[data-privacy-save]")) { if (sw.getAttribute("aria-checked") === "true") { if ((read() || {}).choice === "analytics") closeDlg(); else allow(); } else refuse(); return; }
+      if (t.closest("[data-privacy-close]")) { closeDlg(); return; }
       const l = t.closest("a[href]"); if (l && l.href.startsWith("tel:")) goal("phone"); if (l && l.href.startsWith("mailto:")) goal("email");
       if (t.closest("[data-add], [data-cfg-add]")) goal("cart_add");
       if (t.closest("[data-cart-mail]")) goal("request_mail");
