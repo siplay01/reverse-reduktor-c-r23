@@ -79,13 +79,13 @@ const footer = `<footer class="foot foot-r2" id="kontakty"><div class="wrap"><di
 <div class="privacy-btns"><button type="button" class="btn btn-white" data-privacy-save>Сохранить выбор</button><button type="button" class="btn btn-line" data-consent="necessary">Только необходимые</button><button type="button" class="linkish" data-privacy-close>Закрыть</button></div></div></dialog>` : ""}`;
 const crumbs = (items) => `<nav class="crumbs" aria-label="Путь"><a href="${u("/")}">Главная</a>${items.map(([t, h]) => `<span aria-hidden="true">/</span>${h ? `<a href="${u(h)}">${esc(t)}</a>` : `<span aria-current="page">${esc(t)}</span>`}`).join("")}</nav>`;
 const crumbLd = (items) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Главная", "/"], ...items].map(([t, h], i) => ({ "@type": "ListItem", position: i + 1, name: t, ...(h ? { item: abs(h) } : {}) })) });
-function page({ url, title, description, section, body, ld = [], extraHead = "", cls = "" }) {
+function page({ url, title, description, section, body, ld = [], extraHead = "", cls = "", image = "/img/rrp300-drawing.webp" }) {
   const full = title.includes("Реверс-редуктор") ? title : `${title} · ${S.seo.site_name}`;
   const html = `<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(full)}</title><meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${abs(url)}">${INDEX ? "" : '\n<meta name="robots" content="noindex, nofollow">'}
-<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="${esc(S.seo.site_name)}"><meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${abs(url)}"><meta property="og:image" content="${abs("/img/rrp300-drawing.webp")}">
+<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="${esc(S.seo.site_name)}"><meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${abs(url)}"><meta property="og:image" content="${abs(image)}">
 <meta name="color-scheme" content="light"><link rel="preload" href="${u("/fonts/golos-text-cyrillic-wght-normal.woff2")}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${u("/fonts.css")}"><link rel="stylesheet" href="${u("/site.css")}"><link rel="stylesheet" href="${u("/extra.css")}">
 <link rel="icon" type="image/svg+xml" href="${u("/img/favicon.svg")}"><link rel="icon" type="image/png" sizes="32x32" href="${u("/img/favicon-32.png")}"><link rel="apple-touch-icon" href="${u("/img/apple-touch-icon.png")}">
@@ -147,6 +147,7 @@ const cfgBlock = (m) => !S.constructor ? "" : `<div class="cfg" data-config data
 }
 
 // ---------- model pages ----------
+const docsOf = (m) => { const ds = DOCS.flatMap((g) => g.items).filter((d) => d.slug && d.models.includes(m.slug)); return ds.length ? `<p class="mcard-docs">Документация: ${ds.map((d) => `<a href="${u(`/dokumenty/${d.slug}/`)}">${esc(d.title)}</a>`).join(", ")}</p>` : ""; };
 for (const m of models) {
   const tabs = m.status === "ready" ? `<div class="stab-wrap"><table class="stab"><tbody>${m.specs.map((s) => `<tr><th scope="row">${esc(s.label)}</th><td>${esc(s.value)}</td></tr>`).join("")}<tr><th scope="row">Гарантия</th><td>${S.warranty.months} месяцев</td></tr></tbody></table></div>` : "";
   const vars = m.variants.length ? `<div class="tbl"><table class="vtab"><caption>Исполнения</caption><thead><tr><th scope="col">Исполнение</th><th scope="col">Вращение</th><th scope="col">л.с.</th><th scope="col">Вперёд</th><th scope="col">Назад</th><th scope="col">Муфта</th></tr></thead><tbody>${m.variants.map((v) => `<tr><td>${sku(m.designation + (v.code === "-" ? "" : v.code))}</td><td>${esc(v.rotation)}</td><td>${v.hp}</td><td>${esc(v.forward)}</td><td>${esc(v.reverse)}</td><td>${v.fingers}-пальцевая</td></tr>`).join("")}</tbody></table></div>` : "";
@@ -157,7 +158,7 @@ for (const m of models) {
   const cta = m.status === "ready" || withCat.includes(m) ? `<a class="btn btn-white" href="${u(`/katalog/${catOf(m).slug}/`)}">Запчасти ${esc(m.name)}</a>` : "";
   const contact = `<a class="btn btn-line" href="mailto:${esc(C.email)}?subject=${encodeURIComponent(subj(m.name))}">Написать на ${esc(C.email)}</a> <a class="btn btn-line" href="tel:${esc(C.tel)}">${esc(C.phone)}</a>`;
   const body = `<div class="wrap model-page">${crumbs([["Продукция", "/#produkciya"], [m.name]])}${head1(`${esc(m.name)}`, "", m.designation ? `Обозначение по каталогу: ${sku(m.designation)}` : "")}
-    <div class="model-grid">${pic}<div class="model-info"><p class="mcard-kind">${m.status === "ready" ? kindOf(m) : cap(m.kind)}</p><p>${esc(m.applicability)}</p>${tabs}<p class="mcard-btns">${cta} ${contact}</p></div></div>
+    <div class="model-grid">${pic}<div class="model-info"><p class="mcard-kind">${m.status === "ready" ? kindOf(m) : cap(m.kind)}</p><p>${esc(m.applicability)}</p>${tabs}<p class="mcard-btns">${cta} ${contact}</p>${docsOf(m)}</div></div>
     ${vars}${m.constructor?.enabled ? `<section class="sec-cfg-in" aria-labelledby="cfg-h"><h2 id="cfg-h">Конструктор ${esc(m.name)}</h2><p class="cfg-lead">${esc(S.constructor.lead)}</p>${cfgBlock(m)}</section>` : ""}${figs ? `<section aria-labelledby="fig-h"><h2 id="fig-h" class="sr">Чертежи</h2><div class="node-fig">${figs}</div></section>` : ""}</div>`;
   const ld = [crumbLd([["Продукция", "/#produkciya"], [m.name]]),
     ...(m.status === "ready" ? [{ "@context": "https://schema.org", "@type": "Product", name: `Реверс-редукторная передача ${m.name}`, sku: m.designation, description: m.seo.description, brand: { "@type": "Brand", name: C.operator }, manufacturer: { "@type": "Organization", name: C.operator }, ...(m.picture ? { image: abs("/" + rel(m.picture)) } : {}) }] : [])];
@@ -212,7 +213,7 @@ for (const p of parts) {
 // ---------- documents ----------
 const hrefOf = (h) => (h.startsWith("/") ? u(h) : u("/" + h));
 page({ url: "/dokumenty/", title: "Техническая документация: руководства и каталоги", description: "Руководства по эксплуатации и каталоги деталей судовых реверс-редукторов РРП-300, РРП-3Д6, РРП-3Д12 в PDF и сканах.", section: "dokumenty",
-  body: `<div class="wrap cat">${crumbs([["Техническая документация"]])}${head1("Техническая документация", "", "Каталоги и руководства. Новые документы добавляются по мере подготовки.", "art-doc")}${DOCS.map((g) => `<section class="ar-group"><h2>${esc(g.group)}</h2><ul class="ar-list archive">${g.items.map((d) => `<li${d.soon ? ' class="ar-soon"' : ""}><svg class="ar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8l4.5 4.5v14.5H6z M14 2.5V7h4.5"/></svg><span class="ar-t">${esc(d.title)}</span><span class="ar-p">${esc(d.product)}</span><span class="ar-f">${d.soon ? '<span class="badge">В подготовке</span>' : esc(d.format)}</span><span class="ar-a">${d.links.map((l) => `<a class="btn btn-line btn-sm" href="${hrefOf(l.href)}"${/\.pdf/.test(l.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(l.label)}</a>`).join("")}</span></li>`).join("")}</ul></section>`).join("")}</div>`, ld: [crumbLd([["Техническая документация"]])] });
+  body: `<div class="wrap cat">${crumbs([["Техническая документация"]])}${head1("Техническая документация", "", "Каталоги и руководства. Новые документы добавляются по мере подготовки.", "art-doc")}${DOCS.map((g) => `<section class="ar-group"><h2>${esc(g.group)}</h2><ul class="ar-list archive">${g.items.map((d) => `<li${d.soon ? ' class="ar-soon"' : ""}><svg class="ar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8l4.5 4.5v14.5H6z M14 2.5V7h4.5"/></svg><span class="ar-t">${d.slug ? `<a href="${u(`/dokumenty/${d.slug}/`)}">${esc(d.title)}</a>` : esc(d.title)}</span><span class="ar-p">${esc(d.product)}</span><span class="ar-f">${d.soon ? '<span class="badge">В подготовке</span>' : esc(d.format)}</span><span class="ar-a">${d.links.map((l) => `<a class="btn btn-line btn-sm" href="${hrefOf(l.href)}"${/\.pdf/.test(l.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(l.label)}</a>`).join("")}</span></li>`).join("")}</ul></section>`).join("")}</div>`, ld: [crumbLd([["Техническая документация"]])] });
 page({ url: "/dokumenty/katalog-rrp-300/", title: "Каталог деталей РРП-300: сканы страниц", description: `Сканы ${SCANS.length} страниц каталога деталей реверс-редукторной передачи РРП-300.`, section: "dokumenty",
   body: `<div class="wrap cat">${crumbs([["Техническая документация", "/dokumenty/"], ["Каталог деталей РРП-300"]])}${head1("Каталог деталей РРП-300: сканы страниц", "", `${SCANS.length} страниц. Нажмите страницу, чтобы открыть её в полном размере.`)}<ul class="scans">${SCANS.map((s) => `<li><a href="${u("/" + s.full)}" target="_blank" rel="noopener"><img src="${u("/" + s.thumb)}" width="420" height="305" alt="Страница ${s.n}: ${esc(s.title)}" loading="lazy"><span>${s.n}. ${esc(s.title)}</span></a></li>`).join("")}</ul></div>`, ld: [] });
 
@@ -270,10 +271,33 @@ page({ url: "/dokumenty/katalog-rrp-300/", title: "Каталог деталей
   page({ url: "/soglasie/", title: "Согласие на обработку персональных данных для аналитики", description: "Текст согласия посетителя сайта reduktor22.ru на обработку данных сервисом Яндекс Метрика: цель, данные, срок, как отозвать.", section: "", body, ld: [crumbLd([["Политика обработки персональных данных", "/politika/"], ["Согласие на аналитику"]])] });
 }
 
+// ---------- one page per PDF document: search engines get an HTML page to show instead of the bare file ----------
+const DOCPAGES = DOCS.flatMap((g) => g.items).filter((d) => d.slug);
+const pageLink = (pdf, n) => `${u("/" + pdf)}#page=${n}`;
+for (const d of DOCPAGES) {
+  const url = `/dokumenty/${d.slug}/`, rel_ = d.models.map((s) => mBy[s]).filter(Boolean);
+  const toc = d.toc ? `<section aria-labelledby="toc-h"><h2 id="toc-h">Содержание</h2><ul class="doc-toc">${d.toc.map(([t, n]) => n ? `<li><a href="${pageLink(d.pdf, n)}" target="_blank" rel="noopener">${esc(t)}</a><span class="nums">${n}</span></li>` : `<li class="doc-toc-part">${esc(t)}</li>`).join("")}</ul></section>` : "";
+  const body = `<div class="wrap model-page">${crumbs([["Техническая документация", "/dokumenty/"], [d.title]])}${head1(esc(d.title), "", esc(d.format))}
+    <div class="model-grid"><figure class="model-pic doc-cover"><a href="${u("/" + d.pdf)}" target="_blank" rel="noopener"><img src="${u("/" + d.cover + ".webp")}" width="600" height="${d.cover_h}" alt="Обложка: ${esc(d.title)}" fetchpriority="high"></a></figure>
+    <div class="model-info">${d.summary.map((t) => `<p>${esc(t)}</p>`).join("")}
+    <p class="mcard-btns"><a class="btn btn-white" href="${u("/" + d.pdf)}" target="_blank" rel="noopener">Открыть PDF</a>${d.section ? ` <a class="btn btn-line" href="${pageLink(d.pdf, d.section[1])}" target="_blank" rel="noopener">${esc(d.section[0])}, стр. ${d.section[1]}</a>` : ""}</p>
+    <p>${rel_.map((m) => `<a href="${u(`/produkciya/${m.slug}/`)}">${esc(m.name)}: характеристики</a>`).concat([...new Set(rel_.map((m) => catOf(m)))].filter((m) => withCat.includes(m)).map((m) => `<a href="${u(`/katalog/${m.slug}/`)}">Запчасти ${esc(m.cname)}</a>`)).join(" · ")}</p></div></div>${toc}</div>`;
+  const ld = [crumbLd([["Техническая документация", "/dokumenty/"], [d.title]]), { "@context": "https://schema.org", "@type": "DigitalDocument", name: d.title, url: abs(url), encodingFormat: "application/pdf", contentUrl: abs("/" + d.pdf), image: abs("/" + d.cover + ".jpg"), publisher: { "@type": "Organization", name: C.operator } }];
+  page({ url, title: d.seo_title, description: d.summary.join(" ").slice(0, 250).replace(/\s+\S*$/, "") + "…", section: "dokumenty", body, ld, image: "/" + d.cover + ".jpg" });
+}
+
 // ---------- 404, sitemap, robots, static files ----------
 fs.mkdirSync(DIST, { recursive: true });
 page({ url: "/404.html", title: "Страница не найдена", description: "Страница не найдена.", section: "", body: `<div class="wrap cat"><h1>Страница не найдена</h1><p>Проверьте адрес или найдите деталь по номеру.</p><form class="cat-search" action="${u("/katalog/vse/")}" method="get" role="search"><label class="sr" for="cs">Номер детали или название</label><input id="cs" type="search" class="ym-disable-keys" name="q" placeholder="Номер детали или название" autocomplete="off"><button class="btn btn-white" type="submit">Найти</button></form><p>Или откройте <a href="${u("/katalog/")}">каталог запчастей</a>, <a href="${u("/#produkciya")}">нашу продукцию</a>. Телефон: <a href="tel:${esc(C.tel)}">${esc(C.phone)}</a>.</p></div>` });
 fs.cpSync(path.join(ROOT, "public"), DIST, { recursive: true });
+{ // Link: rel=canonical in the HTTP header of each PDF -> the HTML page that presents it (Yandex and Google support this for non-HTML files)
+  const canon = new Map(DOCPAGES.map((d) => [d.pdf, `/dokumenty/${d.slug}/`]));
+  for (const [slug, fs_] of Object.entries(FIGS)) for (const f of fs_) if (f.pdf && !canon.has(f.pdf)) canon.set(f.pdf, `/produkciya/${slug}/`);
+  if (!canon.has(S.cert.pdf)) canon.set(S.cert.pdf, "/"); // the certificate is shown on the home page
+  const pdfs = fs.readdirSync(path.join(DIST, "assets")).filter((f) => f.endsWith(".pdf"));
+  for (const f of pdfs) if (!canon.has("assets/" + f)) throw new Error(`no canonical page for assets/${f}`);
+  fs.writeFileSync(path.join(DIST, "assets", ".htaccess"), `<IfModule mod_headers.c>\n${pdfs.map((f) => `<Files "${f}">\nHeader set Link "<${abs(canon.get("assets/" + f))}>; rel=\\"canonical\\""\n</Files>`).join("\n")}\n</IfModule>\n`);
+}
 const urls = written.filter((p) => !p.endsWith(".html"));
 fs.writeFileSync(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((p) => `<url><loc>${abs(p)}</loc></url>`).join("\n")}\n</urlset>\n`);
 fs.writeFileSync(path.join(DIST, "robots.txt"), INDEX ? `User-agent: *\nAllow: /\nSitemap: ${abs("/sitemap.xml")}\n` : "User-agent: *\nDisallow: /\n");
