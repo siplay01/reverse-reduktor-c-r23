@@ -4,10 +4,11 @@ const DIST = path.resolve(import.meta.dirname, "../dist"), BASE = (process.env.B
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const pages = walk(DIST).filter((f) => f.endsWith(".html") && !/(^|\/)admin(-decap|-sveltia)?\//.test(path.relative(DIST, f)) && !/^yandex_[0-9a-f]+\.html$/.test(path.basename(f)));
 const count = (dir) => fs.readdirSync(path.join(import.meta.dirname, "../content", dir)).length;
+const docPages = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../content/documents.json"), "utf8")).flatMap((g) => g.items).filter((d) => d.slug);
 const errs = [];
 const bad = (m) => errs.push(m);
 // 1. page counts match the content
-const expected = 1 + count("models") + 2 /* katalog, vse */ + 4 /* model catalogs */ + count("nodes") + count("parts") + 2 /* dokumenty */ + 1 /* kontakty */ + 2 /* politika, soglasie */ + 1 /* 404 */;
+const expected = 1 + count("models") + 2 /* katalog, vse */ + 4 /* model catalogs */ + count("nodes") + count("parts") + 2 /* dokumenty */ + docPages.length + 1 /* kontakty */ + 2 /* politika, soglasie */ + 1 /* 404 */;
 if (pages.length !== expected) bad(`pages ${pages.length}, expected ${expected}`);
 const hrefs = new Map();
 for (const f of pages) {
@@ -31,6 +32,14 @@ const sm = fs.readFileSync(path.join(DIST, "sitemap.xml"), "utf8");
 if ((sm.match(/<loc>/g) || []).length !== pages.length - 1) bad("sitemap size");
 const rb = fs.readFileSync(path.join(DIST, "robots.txt"), "utf8");
 if (INDEX ? !rb.includes("Sitemap:") : !rb.includes("Disallow: /")) bad("robots.txt does not match INDEX");
+// 3b. every PDF sends a canonical HTTP header pointing at an existing HTML page (assets/.htaccess, Apache)
+const hta = fs.existsSync(path.join(DIST, "assets/.htaccess")) ? fs.readFileSync(path.join(DIST, "assets/.htaccess"), "utf8") : "";
+for (const f of fs.readdirSync(path.join(DIST, "assets")).filter((f) => f.endsWith(".pdf"))) {
+  const m = hta.match(new RegExp(`<Files "${f.replace(/\./g, "\\.")}">\\nHeader set Link "<https?://[^/]+([^>]*)>; rel=\\\\"canonical\\\\""`));
+  if (!m) { bad(`assets/${f}: no canonical header`); continue; }
+  if (!fs.existsSync(path.join(DIST, decodeURIComponent(m[1].slice(BASE.length)), "index.html"))) bad(`assets/${f}: canonical ${m[1]} is not a page`);
+}
+for (const d of docPages) { const h = fs.readFileSync(path.join(DIST, "dokumenty", d.slug, "index.html"), "utf8"); if (!h.includes(`/${d.pdf}"`) || !h.includes(`og:image" content="`) || !h.includes(d.cover + ".jpg")) bad(`dokumenty/${d.slug}: no PDF link or cover og:image`); }
 // 4. content rules
 const home = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
 for (const f of pages) if (!f.endsWith("404.html") && !fs.readFileSync(f, "utf8").includes('href="' + (process.env.BASE || "") + '/politika/"')) bad(`${path.relative(DIST, f)}: no link to /politika/`);
