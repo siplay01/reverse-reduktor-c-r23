@@ -7,7 +7,7 @@ const count = (dir) => fs.readdirSync(path.join(import.meta.dirname, "../content
 const errs = [];
 const bad = (m) => errs.push(m);
 // 1. page counts match the content
-const expected = 1 + count("models") + 2 /* katalog, vse */ + 4 /* model catalogs */ + count("nodes") + count("parts") + 2 /* dokumenty */ + 1 /* kontakty */ + 1 /* politika */ + 1 /* 404 */;
+const expected = 1 + count("models") + 2 /* katalog, vse */ + 4 /* model catalogs */ + count("nodes") + count("parts") + 2 /* dokumenty */ + 1 /* kontakty */ + 2 /* politika, soglasie */ + 1 /* 404 */;
 if (pages.length !== expected) bad(`pages ${pages.length}, expected ${expected}`);
 const hrefs = new Map();
 for (const f of pages) {
