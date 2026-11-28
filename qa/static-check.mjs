@@ -2,12 +2,12 @@
 import fs from "node:fs"; import path from "node:path"; import assert from "node:assert/strict";
 const DIST = path.resolve(import.meta.dirname, "../dist"), BASE = (process.env.BASE || "").replace(/\/$/, ""), INDEX = process.env.INDEX === "1";
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-const pages = walk(DIST).filter((f) => f.endsWith(".html") && !/(^|\/)admin(-decap|-sveltia)?\//.test(path.relative(DIST, f)));
+const pages = walk(DIST).filter((f) => f.endsWith(".html") && !/(^|\/)admin(-decap|-sveltia)?\//.test(path.relative(DIST, f)) && !/^yandex_[0-9a-f]+\.html$/.test(path.basename(f)));
 const count = (dir) => fs.readdirSync(path.join(import.meta.dirname, "../content", dir)).length;
 const errs = [];
 const bad = (m) => errs.push(m);
 // 1. page counts match the content
-const expected = 1 + count("models") + 2 /* katalog, vse */ + 4 /* model catalogs */ + count("nodes") + count("parts") + 2 /* dokumenty */ + 1 /* kontakty */ + 1 /* 404 */;
+const expected = 1 + count("models") + 2 /* katalog, vse */ + 4 /* model catalogs */ + count("nodes") + count("parts") + 2 /* dokumenty */ + 1 /* kontakty */ + 1 /* politika */ + 1 /* 404 */;
 if (pages.length !== expected) bad(`pages ${pages.length}, expected ${expected}`);
 const hrefs = new Map();
 for (const f of pages) {
@@ -33,6 +33,8 @@ const rb = fs.readFileSync(path.join(DIST, "robots.txt"), "utf8");
 if (INDEX ? !rb.includes("Sitemap:") : !rb.includes("Disallow: /")) bad("robots.txt does not match INDEX");
 // 4. content rules
 const home = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
+for (const f of pages) if (!f.endsWith("404.html") && !fs.readFileSync(f, "utf8").includes('href="' + (process.env.BASE || "") + '/politika/"')) bad(`${path.relative(DIST, f)}: no link to /politika/`);
+if (!fs.readFileSync(path.join(DIST, "politika/index.html"), "utf8").includes(String(JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../content/settings.json"), "utf8")).company.inn))) bad("politika: no operator INN");
 for (const t of ["РРП-300", "РРП-238", "РРП-3Д6", "РРП-3Д12", ">NEW<", "12 месяцев", "Тендеры"]) if (!home.includes(t)) bad(`home lacks ${t}`);
 if (errs.length) { console.error(errs.slice(0, 40).join("\n"), `\n${errs.length} problem(s)`); process.exit(1); }
 console.log(`static check ok: ${pages.length} pages, ${hrefs.size} distinct internal links, sitemap ${pages.length - 1} urls`);
