@@ -50,6 +50,7 @@ for (const [bn, bt] of [["chromium", chromium], ["webkit", webkit]]) {
   const init = await p.evaluate(() => (window.ym && window.ym.a || []).find((a) => a[1] === "init"));
   check("T03 init: webvisor on, trackLinks off", init && init[2].webvisor === true && init[2].trackLinks === false, JSON.stringify(init && init[2]));
   check("T03 request dialog hidden from Webvisor", await p.evaluate(() => document.getElementById("cart").classList.contains("ym-hide-content")));
+  check("T03 search fields not recorded by Webvisor", await p.evaluate(() => [...document.querySelectorAll('input[type=search], textarea')].every((i) => i.classList.contains("ym-disable-keys"))));
 
   // T06 request text never goes to Metrika: goals only carry names
   await p.evaluate(() => { window.__mail = null; });
