@@ -104,6 +104,7 @@
     document.addEventListener("click", (e) => {
       const t = e.target, b = t.closest("[data-consent]");
       if (b) { try { localStorage.setItem(CKEY, b.dataset.consent); } catch {} ck.hidden = true; if (b.dataset.consent === "all") load(); return; }
+      if (t.closest("[data-consent-reset]")) { try { localStorage.removeItem(CKEY); } catch {} location.reload(); return; }
       const l = t.closest("a[href]"); if (l && l.href.startsWith("tel:")) goal("phone"); if (l && l.href.startsWith("mailto:")) goal("email");
       if (t.closest("[data-add], [data-cfg-add]")) goal("cart_add");
       if (t.closest("[data-cart-mail]")) goal("request_mail");

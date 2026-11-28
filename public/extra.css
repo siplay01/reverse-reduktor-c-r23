@@ -181,3 +181,8 @@ img.brand-mark { object-fit: contain; }
 .cookie-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .cookie-btns .btn { flex: 1 1 180px; min-height: 44px; }
 .cookie[hidden] { display: none; }
+/* personal data policy page */
+.policy section { max-width: 72ch; margin: 0 0 24px; }
+.policy h2 { font-size: clamp(21px, 2.4vw, 26px); line-height: 1.2; margin: 32px 0 12px; }
+.policy ul { margin: 0 0 12px; padding-left: 20px; }
+.policy li { margin: 0 0 8px; }
