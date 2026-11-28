@@ -9,8 +9,8 @@ local_backend: true
 locale: ru
 media_folder: public/img/uploads
 public_folder: /img/uploads
-site_url: https://siplay01.github.io/reverse-reduktor-c-r23/
-display_url: https://siplay01.github.io/reverse-reduktor-c-r23/
+site_url: https://reduktor22.ru/
+display_url: https://reduktor22.ru/
 collections:
   - name: settings
     label: Настройки сайта
@@ -29,7 +29,7 @@ collections:
               - { label: Подзаголовок, name: lead, widget: text }
               - { label: Выделить в начале подзаголовка (например «Российский производитель»), name: lead_mark, widget: string, required: false }
               - { label: Рисунок на первом экране, name: picture, widget: image }
-              - { label: Рисунок на первом экране (малый, необязательно), name: picture_small, widget: image, required: false }
+              - { label: "Рисунок на первом экране (малый, необязательно)", name: picture_small, widget: image, required: false }
               - label: Картинки карусели (сменяются по очереди; если пусто, показывается рисунок выше)
                 name: slides
                 widget: list
@@ -38,12 +38,12 @@ collections:
                   - { label: Картинка, name: picture, widget: image }
                   - { label: Картинка малая (необязательно), name: picture_small, widget: image, required: false }
                   - { label: Описание картинки (alt), name: alt, widget: string }
-                  - { label: Подпись, заголовок, name: caption, widget: string, required: false }
-                  - { label: Подпись, строка ниже, name: note, widget: string, required: false }
-                  - { label: Ширина, px, name: width, widget: number, value_type: int, required: false }
-                  - { label: Высота, px, name: height, widget: number, value_type: int, required: false }
+                  - { label: "Подпись, заголовок", name: caption, widget: string, required: false }
+                  - { label: "Подпись, строка ниже", name: note, widget: string, required: false }
+                  - { label: "Ширина, px", name: width, widget: number, value_type: int, required: false }
+                  - { label: "Высота, px", name: height, widget: number, value_type: int, required: false }
                   - { label: Заполнение, name: fit, widget: select, options: [contain, cover], required: false }
-              - { label: Смена картинки, секунд, name: slide_seconds, widget: number, value_type: int, required: false }
+              - { label: "Смена картинки, секунд", name: slide_seconds, widget: number, value_type: int, required: false }
               - { label: Подпись, name: picture_caption, widget: string }
               - { label: Пояснение к подписи, name: picture_note, widget: string }
           - label: Большой баннер NEW (новый продукт)
@@ -61,7 +61,7 @@ collections:
             name: warranty
             widget: object
             fields:
-              - { label: Срок, мес., name: months, widget: number, value_type: int, min: 1 }
+              - { label: "Срок, мес.", name: months, widget: number, value_type: int, min: 1 }
               - { label: Заголовок, name: title, widget: string }
               - { label: Текст, name: text, widget: text }
           - label: Тендеры
@@ -73,7 +73,7 @@ collections:
           - { label: Услуги, name: services, widget: list, field: { label: Услуга, name: item, widget: string } }
           - { label: Текст под списком услуг, name: services_note, widget: text, required: false }
           - label: Конструктор РРП (главная и страницы моделей)
-            name: constructor
+            name: configurator
             widget: object
             fields:
               - { label: Заголовок, name: title, widget: string }
@@ -110,11 +110,14 @@ collections:
               - { label: Второй телефон для ссылки tel (только цифры с +7), name: tel2, widget: string, required: false }
               - { label: Телефон для ссылки (tel), name: tel, widget: string }
               - { label: E-mail, name: email, widget: string }
+              - { label: Метка в теме писем, name: mail_tag, widget: string, required: false, hint: "Например [reduktor22.ru]. Подставляется в тему письма с заявкой." }
+              - { label: Номер Яндекс Метрики, name: metrika_id, widget: number, value_type: int, required: false, hint: "Пусто: Метрика выключена." }
               - { label: Адрес, name: address, widget: string }
               - { label: Банк, name: bank, widget: string }
               - { label: БИК, name: bik, widget: string }
               - { label: Расчётный счёт, name: rs, widget: string }
               - { label: Корреспондентский счёт, name: ks, widget: string }
+          - { label: Вид отметки NEW у новых моделей, name: new_style, widget: select, options: [{ label: Штамп на фото, value: stamp }, { label: Большая надпись NEW вместо фото, value: text }], required: false }
           - label: Поиск (SEO по умолчанию)
             name: seo
             widget: object
@@ -125,7 +128,7 @@ collections:
             name: cert
             widget: object
             fields:
-              - { label: Номер, name: no, widget: string }
+              - { label: Номер, name: "no", widget: string }
               - { label: Вступает в силу, name: from, widget: string }
               - { label: Действует до, name: to, widget: string }
               - { label: Кем выдано, name: issuer, widget: string }
@@ -150,10 +153,11 @@ collections:
       - { label: Вид, name: kind, widget: string }
       - { label: Порядок на странице, name: order, widget: number, value_type: int }
       - { label: Статус, name: status, widget: select, options: [{ label: Готова (есть каталог), value: ready }, { label: NEW (в разработке), value: new }, { label: Информационная карточка, value: info }] }
+      - { label: Каталог запчастей общий с моделью, name: catalog_of, widget: select, required: false, options: [{ label: РРП-300, value: rrp-300 }, { label: РРП-238, value: rrp-238 }, { label: РРП-3Д6, value: rrp-3d6 }, { label: РРП-3Д12, value: rrp-3d12 }, { label: Муфта сцепления МС, value: mufta-ms }, { label: Гидравлический реверс-редуктор, value: novaya-razrabotka }], hint: "Пусто: у модели свой каталог. Например РРП-238 использует каталог РРП-300." }
       - { label: Рисунок или фото изделия, name: picture, widget: image, required: false, hint: "Нажмите «Выбрать изображение» и загрузите файл с компьютера. Лучше горизонтальный, не тяжелее 1-2 МБ." }
-      - { label: Рисунок для карточки (необязательно, если пусто, берётся основной), name: picture_small, widget: image, required: false }
+      - { label: "Рисунок для карточки (необязательно, если пусто, берётся основной)", name: picture_small, widget: image, required: false }
       - { label: Подпись к рисунку (alt), name: picture_alt, widget: string, required: false }
-      - { label: Подпись к рисунку карточки (alt, необязательно), name: card_alt, widget: string, required: false }
+      - { label: "Подпись к рисунку карточки (alt, необязательно)", name: card_alt, widget: string, required: false }
       - { label: Применяемость, name: applicability, widget: text }
       - label: Ключевые параметры (на карточке)
         name: key
@@ -169,12 +173,12 @@ collections:
         fields:
           - { label: Код, name: code, widget: string }
           - { label: Вращение, name: rotation, widget: string }
-          - { label: Мощность, л.с., name: hp, widget: number, value_type: int }
+          - { label: "Мощность, л.с.", name: hp, widget: number, value_type: int }
           - { label: Передний ход, name: forward, widget: string }
           - { label: Задний ход, name: reverse, widget: string }
           - { label: Пальцев в муфте, name: fingers, widget: number, value_type: int }
       - label: Конструктор на странице модели
-        name: constructor
+        name: configurator
         widget: object
         fields:
           - { label: Показывать, name: enabled, widget: boolean }
@@ -207,7 +211,7 @@ collections:
       - { label: Обозначение, name: designation, widget: string }
       - { label: Наименование, name: name, widget: string }
       - { label: Группа, name: type, widget: select, options: [Валы, Шестерни, Диски, Муфты и полумуфты, Подшипники, Втулки и стаканы, Крышки и корпуса, Кольца, Шайбы, "Гайки, болты, винты", Пружины, Прокладки и уплотнения, Насосы, Комплекты и ремкомплекты, Прочие детали] }
-      - { label: Применяется в, name: models, widget: select, multiple: true, options: [rrp-300, rrp-238, rrp-3d6, rrp-3d12] }
+      - { label: Применяется в, name: models, widget: select, multiple: true, options: [{ label: РРП-300, value: rrp-300 }, { label: РРП-238, value: rrp-238 }, { label: РРП-3Д6, value: rrp-3d6 }, { label: РРП-3Д12, value: rrp-3d12 }, { label: Муфта сцепления МС, value: mufta-ms }, { label: Гидравлический реверс-редуктор, value: novaya-razrabotka }], hint: "Нужна хотя бы одна модель." }
       - label: Рисунки каталога
         name: figures
         widget: object
@@ -215,5 +219,67 @@ collections:
         fields:
           - { label: РРП-300, name: rrp-300, widget: list, required: false, field: { label: Рис., name: n, widget: number, value_type: int } }
           - { label: РРП-3Д6, name: rrp-3d6, widget: list, required: false, field: { label: Рис., name: n, widget: number, value_type: int } }
+          - { label: РРП-3Д12, name: rrp-3d12, widget: list, required: false, field: { label: Рис., name: n, widget: number, value_type: int } }
+          - { label: Муфта сцепления МС, name: mufta-ms, widget: list, required: false, field: { label: Рис., name: n, widget: number, value_type: int } }
       - { label: Зависит от исполнения, name: depends_on_variant, widget: boolean, required: false }
       - { label: "Цена за единицу, ₽ (по прайсу 2025 г.)", name: price_rub, widget: number, value_type: int, required: false }
+  - name: nodes
+    label: Чертежи узлов
+    folder: content/nodes
+    extension: json
+    format: json
+    create: true
+    slug: "{{model}}-ris-{{fig}}"
+    identifier_field: title
+    summary: "Рис. {{fig}} · {{title}} · {{model}}"
+    sortable_fields: [model, fig, title]
+    fields:
+      - { label: Модель, name: model, widget: select, options: [{ label: РРП-300, value: rrp-300 }, { label: РРП-238, value: rrp-238 }, { label: РРП-3Д6, value: rrp-3d6 }, { label: РРП-3Д12, value: rrp-3d12 }, { label: Муфта сцепления МС, value: mufta-ms }, { label: Гидравлический реверс-редуктор, value: novaya-razrabotka }], hint: "К каталогу какой модели относится чертёж." }
+      - { label: Номер рисунка, name: fig, widget: number, value_type: int, hint: "Адрес страницы строится из модели и номера рисунка." }
+      - { label: Название узла, name: title, widget: string }
+      - { label: Рисунок, name: image, widget: string }
+      - { label: Рисунок крупный (открывается по клику), name: image_large, widget: string }
+      - { label: Миниатюра для списка, name: thumb, widget: string }
+      - { label: "Ширина рисунка, px", name: width, widget: number, value_type: int }
+      - { label: "Высота рисунка, px", name: height, widget: number, value_type: int }
+      - { label: "Исполнения (названия столбцов с количеством; «-» значит основное)", name: variants, widget: list, field: { label: Исполнение, name: v, widget: string } }
+      - label: Перечень деталей
+        name: rows
+        widget: list
+        summary: "{{fields.pos}} · {{fields.designation}} · {{fields.name}}"
+        fields:
+          - { label: "Поз. (0: деталь без номера на чертеже)", name: pos, widget: number, value_type: int }
+          - { label: "Подпись поз. (если не число, например 5–11)", name: pos_label, widget: string, required: false }
+          - { label: Обозначение, name: designation, widget: string, required: false }
+          - { label: Наименование, name: name, widget: string }
+          - { label: "Количество (по исполнениям, по порядку)", name: qty, widget: list, field: { label: Кол., name: q, widget: number, value_type: int, required: false } }
+          - { label: Сноска, name: note, widget: string, required: false }
+  - name: documents
+    label: Документы
+    files:
+      - name: documents
+        label: Техническая документация
+        file: content/documents.json
+        format: json
+        fields:
+          - label: Разделы
+            name: groups
+            widget: list
+            collapsed: false
+            summary: "{{fields.group}}"
+            fields:
+              - { label: Раздел, name: group, widget: string }
+              - label: Документы раздела
+                name: items
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: Название документа, name: title, widget: string }
+                  - { label: Изделие, name: product, widget: string, required: false }
+                  - { label: "Формат и размер (например PDF · 24 с. · 3,6 МБ)", name: format, widget: string, required: false }
+                  - { label: Документ в подготовке, name: soon, widget: boolean, required: false }
+                  - label: Кнопки со ссылками
+                    name: links
+                    widget: list
+                    required: false
+                    fields: [{ label: Подпись кнопки, name: label, widget: string }, { label: "Адрес файла (путь или ссылка)", name: href, widget: string }]

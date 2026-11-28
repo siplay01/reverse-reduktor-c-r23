@@ -24,7 +24,7 @@ const subj = (t) => (C.mail_tag ? `${C.mail_tag} ${t}` : t); // site tag in ever
 const models = dir("content/models").map((f) => J("content/models/" + f)).sort((a, b) => a.order - b.order);
 const parts = dir("content/parts").map((f) => ({ ...J("content/parts/" + f), slug: f.replace(/\.json$/, "") }));
 const nodes = dir("content/nodes").map((f) => J("content/nodes/" + f));
-const FIGS = J("content/figures.json"), SCANS = J("content/scans.json"), DOCS = J("content/documents.json");
+const FIGS = J("content/figures.json"), SCANS = J("content/scans.json"), DOCS = J("content/documents.json").groups;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const mBy = Object.fromEntries(models.map((m) => [m.slug, m]));
 // a model with `catalog_of` shares another model's catalog (РРП-238 uses the РРП-300 catalog): no catalog pages of its own, its parts move to the target
@@ -116,7 +116,7 @@ const modelCard = (m) => {
     <p class="mcard-btns"><a class="btn btn-white btn-sm" href="${u(`/katalog/${catOf(m).slug}/`)}">Запчасти ${esc(m.name)}</a></p></div></article>`;
 };
 const soonArt = () => `<svg class="ph-art" viewBox="0 0 600 340" role="img" aria-label="Рисунок скоро будет"><rect class="sa-veil" x="146" y="128" width="308" height="104" rx="12"/><text class="sa-soon" x="300" y="174">РИСУНОК</text><text class="sa-soon sa-soon-2" x="300" y="218">СКОРО БУДЕТ</text></svg>`;
-const cfgBlock = (m) => !S.constructor ? "" : `<div class="cfg" data-config data-model="${esc(m ? m.name : "")}"></div><script type="application/json" id="cfg-data">${JSON.stringify({ groups: S.constructor.groups, preset: (m || mBy["rrp-300"]).constructor?.preset || {}, serial: { designation: mBy["rrp-300"].designation, variants: mBy["rrp-300"].variants } }).replace(/</g, "\\u003c")}</script>`;
+const cfgBlock = (m) => !S.configurator ? "" : `<div class="cfg" data-config data-model="${esc(m ? m.name : "")}"></div><script type="application/json" id="cfg-data">${JSON.stringify({ groups: S.configurator.groups, preset: (m || mBy["rrp-300"]).configurator?.preset || {}, serial: { designation: mBy["rrp-300"].designation, variants: mBy["rrp-300"].variants } }).replace(/</g, "\\u003c")}</script>`;
 
 // ---------- home ----------
 {
@@ -128,8 +128,8 @@ const cfgBlock = (m) => !S.constructor ? "" : `<div class="cfg" data-config data
   ${S.new_product?.enabled ? `<section class="newband" aria-labelledby="new-h"><div class="wrap newband-in"><p class="newband-label" aria-hidden="true">${esc(S.new_product.label)}</p>
     <div class="newband-txt"><p class="newband-kicker">${esc(S.new_product.kicker)}</p><h2 id="new-h">${esc(S.new_product.title)}</h2><p>${esc(S.new_product.text)}</p><p><a class="btn btn-white" href="${esc(S.new_product.link)}">${esc(S.new_product.button)} <span aria-hidden="true">→</span></a></p></div></div></section>` : ""}
   <section class="sec sec-models" id="produkciya" aria-labelledby="models-h"><div class="wrap"><h2 id="models-h">Модельный ряд</h2><div class="models">${models.map(modelCard).join("")}</div></div></section>
-  <section class="sec sec-cfg" id="konstruktor" aria-labelledby="cfg-h"><div class="wrap"><p class="eyebrow">Конструктор</p><h2 id="cfg-h">${esc(S.constructor.title)}</h2>
-    <p class="cfg-lead">${esc(S.constructor.lead)}</p>${cfgBlock(null)}</div></section>
+  <section class="sec sec-cfg" id="konstruktor" aria-labelledby="cfg-h"><div class="wrap"><p class="eyebrow">Конструктор</p><h2 id="cfg-h">${esc(S.configurator.title)}</h2>
+    <p class="cfg-lead">${esc(S.configurator.lead)}</p>${cfgBlock(null)}</div></section>
   <section class="sec sec-terms" id="garantiya" aria-labelledby="terms-h"><div class="wrap"><h2 id="terms-h" class="sr">Гарантия и закупки</h2><div class="terms">
     <div class="term"><p class="term-big">${S.warranty.months} месяцев</p><h3>${esc(S.warranty.title)}</h3><p>${esc(S.warranty.text)}</p></div>
     <div class="term"><p class="term-big">Тендеры</p><h3>${esc(S.tenders.title)}</h3><p>${esc(S.tenders.text)}</p><p><a class="btn btn-white btn-sm" href="#kontakty">Запросить предложение</a></p></div></div></div></section>
@@ -159,7 +159,7 @@ for (const m of models) {
   const contact = `<a class="btn btn-line" href="mailto:${esc(C.email)}?subject=${encodeURIComponent(subj(m.name))}">Написать на ${esc(C.email)}</a> <a class="btn btn-line" href="tel:${esc(C.tel)}">${esc(C.phone)}</a>`;
   const body = `<div class="wrap model-page">${crumbs([["Продукция", "/#produkciya"], [m.name]])}${head1(`${esc(m.name)}`, "", m.designation ? `Обозначение по каталогу: ${sku(m.designation)}` : "")}
     <div class="model-grid">${pic}<div class="model-info"><p class="mcard-kind">${m.status === "ready" ? kindOf(m) : cap(m.kind)}</p><p>${esc(m.applicability)}</p>${tabs}<p class="mcard-btns">${cta} ${contact}</p>${docsOf(m)}</div></div>
-    ${vars}${m.constructor?.enabled ? `<section class="sec-cfg-in" aria-labelledby="cfg-h"><h2 id="cfg-h">Конструктор ${esc(m.name)}</h2><p class="cfg-lead">${esc(S.constructor.lead)}</p>${cfgBlock(m)}</section>` : ""}${figs ? `<section aria-labelledby="fig-h"><h2 id="fig-h" class="sr">Чертежи</h2><div class="node-fig">${figs}</div></section>` : ""}</div>`;
+    ${vars}${m.configurator?.enabled ? `<section class="sec-cfg-in" aria-labelledby="cfg-h"><h2 id="cfg-h">Конструктор ${esc(m.name)}</h2><p class="cfg-lead">${esc(S.configurator.lead)}</p>${cfgBlock(m)}</section>` : ""}${figs ? `<section aria-labelledby="fig-h"><h2 id="fig-h" class="sr">Чертежи</h2><div class="node-fig">${figs}</div></section>` : ""}</div>`;
   const ld = [crumbLd([["Продукция", "/#produkciya"], [m.name]]),
     ...(m.status === "ready" ? [{ "@context": "https://schema.org", "@type": "Product", name: `Реверс-редукторная передача ${m.name}`, sku: m.designation, description: m.seo.description, brand: { "@type": "Brand", name: C.operator }, manufacturer: { "@type": "Organization", name: C.operator }, ...(m.picture ? { image: abs("/" + rel(m.picture)) } : {}) }] : [])];
   page({ url: `/produkciya/${m.slug}/`, title: m.seo.title, description: m.seo.description, section: "produkciya", body, ld });

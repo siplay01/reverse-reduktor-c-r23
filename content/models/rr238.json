@@ -55,7 +55,7 @@
     }
   ],
   "variants": [],
-  "constructor": {
+  "configurator": {
     "enabled": true,
     "preset": {
       "engine": "серия ЯМЗ",

@@ -156,7 +156,7 @@
       "fingers": 16
     }
   ],
-  "constructor": {
+  "configurator": {
     "enabled": true,
     "preset": {
       "engine": "3Д6",

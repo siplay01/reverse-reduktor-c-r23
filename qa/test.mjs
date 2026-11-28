@@ -141,7 +141,7 @@ async function adminPage(b, url, loginName) {
   for (const t of ["Настройки сайта", "Продукция (модели)", "Запасные части"]) await p.getByText(t, { exact: true }).first().waitFor({ timeout: 30000 });
   await p.goto(U("/admin-sveltia/#/collections/parts/new"));
   await p.getByRole("textbox", { name: /Обозначение/ }).fill("999-TEST-1"); await p.getByRole("textbox", { name: /Наименование/ }).fill("Тестовая деталь");
-  await p.getByRole("combobox", { name: /Группа/ }).click(); await p.getByRole("option", { name: "Кольца" }).click(); await p.getByRole("checkbox", { name: "rrp-300" }).check();
+  await p.getByRole("combobox", { name: /Группа/ }).click(); await p.getByRole("option", { name: "Кольца" }).click(); await p.getByRole("combobox", { name: /Применяется в/ }).click(); await p.getByRole("option", { name: "РРП-300", exact: true }).click(); // 6 models: Sveltia shows a dropdown, not checkboxes
   await p.getByRole("button", { name: "Сохранить" }).click(); await p.goto(U("/admin-sveltia/#/collections/parts"));
   await p.getByText("999-TEST-1").first().waitFor({ timeout: 15000 });
   if (process.env.ADMIN_SHOT) await p.screenshot({ path: process.env.ADMIN_SHOT });
