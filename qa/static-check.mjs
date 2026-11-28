@@ -15,6 +15,7 @@ for (const f of pages) {
   const rel = path.relative(DIST, f), h = fs.readFileSync(f, "utf8");
   const one = (re, what) => { const n = (h.match(re) || []).length; if (n !== 1) bad(`${rel}: ${what} x${n}`); };
   one(/<title>[^<]{5,}<\/title>/g, "title"); one(/<meta name="description" content="[^"]{20,}"/g, "description"); one(/<link rel="canonical"/g, "canonical"); one(/<h1[ >]/g, "h1");
+  if (/<meta name="description" content="[^"]*\(\s*\)/.test(h)) bad(`${rel}: empty () in description`);
   if (!INDEX && !h.includes('name="robots" content="noindex')) bad(`${rel}: demo build without noindex`);
   for (const m of h.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) { try { JSON.parse(m[1]); } catch { bad(`${rel}: invalid JSON-LD`); } }
   if (/(^|[^П])РР-(300|238)(?![-.\d])/.test(h.replace(/<[^>]+>/g, " "))) bad(`${rel}: old РР- name`);
